@@ -629,10 +629,14 @@ function renderGrafico(L,cli){
   for(let v=lo;v<=hi;v+=step){const y=y2(v);g2+=`<line x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}" stroke="${v===0?"#b9c2d0":"#eef1f6"}"/><text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#6b7486">${v}%</text>`;}
   [[u.meta,"Meta "+fmt0(u.meta)+"%",ST.v.c],[u.min,"Mínimo "+fmt0(u.min)+"%",ST.n.c]].forEach(([v,t,c])=>{const y=y2(v);
     g2+=`<line x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-padR+6}" y="${y+4}" font-size="11" font-weight="700" fill="${c}">${t}</text>`;});
-  const bw2=Math.max(8,Math.min(44,gw*0.42)), lab=n<=14;
+  const bw2=Math.max(8,Math.min(44,gw*0.42)), lab=true;
+  // etiqueta de valor sobre cada barra; se achica o gira si hay muchas naves
+  const vLbl=(cx,y,txt,g)=>{g=g||gw;const fs=g>=60?11.5:g>=40?10.5:g>=28?9.5:8.5;
+    return g>=28?`<text x="${cx}" y="${y}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#1d2433" stroke="#fff" stroke-width="3" paint-order="stroke">${txt}</text>`
+      :`<text x="${cx+3}" y="${y}" transform="rotate(-90 ${cx+3} ${y})" text-anchor="start" font-size="${fs}" font-weight="700" fill="#1d2433" stroke="#fff" stroke-width="3" paint-order="stroke">${txt}</text>`;};
   D.forEach((d,i)=>{const cx=padL+gw*i+gw/2;
     g2+=`<path d="${barPath(cx-bw2/2,y2(0),y2(d.p),bw2,4)}" fill="${ST[d.k].c}"/>`;
-    if(lab){const y=d.p>=0?y2(d.p)-7:y2(d.p)+15;g2+=`<text x="${cx}" y="${y}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d2433">${ST[d.k].i} ${fmt(d.p).replace(/,(\d)0$/,",$1")}%</text>`;}
+    if(lab){const y=d.p>=0?y2(d.p)-7:y2(d.p)+15;g2+=`<text x="${cx}" y="${y}" text-anchor="middle" font-size="${gw>=60?11.5:gw>=40?10:8.5}" font-weight="700" fill="#1d2433" stroke="#fff" stroke-width="3" paint-order="stroke">${gw>=40?ST[d.k].i+" ":""}${fmt(d.p).replace(/,(\d)0$/,",$1")}%</text>`;}
     g2+=`<rect class="hit" data-i="${i}" x="${padL+gw*i}" y="${top2-16}" width="${gw}" height="${H2+16}" fill="transparent"/>`;
     g2+=xLbl(i,top2+H2+16);});
   // Gráfico 3: costo (egresos) US$ por tonelada
@@ -643,7 +647,7 @@ function renderGrafico(L,cli){
   if(TT){const y=y3(PR);g3+=`<line x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}" stroke="#1F3A6E" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-padR+6}" y="${y-2}" font-size="11" font-weight="700" fill="#1F3A6E">Promedio</text><text x="${W-padR+6}" y="${y+11}" font-size="11" font-weight="700" fill="#1F3A6E">US$ ${fmt(PR)}/t</text>`;}
   D.forEach((d,i)=>{const cx=padL+gw*i+gw/2;
     if(d.t){g3+=`<path d="${barPath(cx-bw2/2,y3(0),y3(d.et),bw2,4)}" fill="${C_EGR}"/>`;
-      if(lab)g3+=`<text x="${cx}" y="${y3(d.et)-7}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d2433" stroke="#fff" stroke-width="3" paint-order="stroke">${fmt(d.et)}</text>`;}
+      g3+=vLbl(cx,y3(d.et)-7,fmt(d.et));}
     else g3+=`<text x="${cx}" y="${y3(0)-8}" text-anchor="middle" font-size="11" fill="#6b7486">sin toneladas</text>`;
     g3+=`<rect class="hit" data-i="${i}" x="${padL+gw*i}" y="${top3-16}" width="${gw}" height="${H3+16}" fill="transparent"/>`;
     g3+=xLbl(i,top3+H3+16);});
@@ -656,7 +660,7 @@ function renderGrafico(L,cli){
   if(TT){const y=y4(PR4);g4+=`<line x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}" stroke="#1F3A6E" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-padR+6}" y="${y-2}" font-size="11" font-weight="700" fill="#1F3A6E">Promedio</text><text x="${W-padR+6}" y="${y+11}" font-size="11" font-weight="700" fill="#1F3A6E">US$ ${fmt(PR4)}/t</text>`;}
   D.forEach((d,i)=>{const cx=padL+gw*i+gw/2;
     if(d.t){g4+=`<path d="${barPath(cx-bw2/2,y4(0),y4(d.st),bw2,4)}" fill="${C_SP}"/>`;
-      if(lab)g4+=`<text x="${cx}" y="${y4(d.st)-7}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d2433" stroke="#fff" stroke-width="3" paint-order="stroke">${fmt(d.st)}</text>`;}
+      g4+=vLbl(cx,y4(d.st)-7,fmt(d.st));}
     else g4+=`<text x="${cx}" y="${y4(0)-8}" text-anchor="middle" font-size="11" fill="#6b7486">sin toneladas</text>`;
     g4+=`<rect class="hit" data-i="${i}" x="${padL+gw*i}" y="${top3-16}" width="${gw}" height="${H3+16}" fill="transparent"/>`;
     g4+=xLbl(i,top3+H3+16);});
@@ -674,7 +678,7 @@ function renderGrafico(L,cli){
     if(TA){const y=y5(PR5);g5+=`<line x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}" stroke="#1F3A6E" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-padR+6}" y="${y-2}" font-size="11" font-weight="700" fill="#1F3A6E">Promedio</text><text x="${W-padR+6}" y="${y+11}" font-size="11" font-weight="700" fill="#1F3A6E">US$ ${fmt(PR5)}/t</text>`;}
     DA.forEach((d,i)=>{const cx=padL+gw5*i+gw5/2, gi=D.indexOf(d);
       if(d.t){g5+=`<path d="${barPath(cx-bw5/2,y5(0),y5(d.smt),bw5,4)}" fill="${C_AC}"/>`;
-        if(n5<=14)g5+=`<text x="${cx}" y="${y5(d.smt)-7}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d2433" stroke="#fff" stroke-width="3" paint-order="stroke">${fmt(d.smt)}</text>`;}
+        g5+=vLbl(cx,y5(d.smt)-7,fmt(d.smt),gw5);}
       else g5+=`<text x="${cx}" y="${y5(0)-8}" text-anchor="middle" font-size="11" fill="#6b7486">sin toneladas</text>`;
       g5+=`<rect class="hit" data-i="${gi}" x="${padL+gw5*i}" y="${top3-16}" width="${gw5}" height="${H3+16}" fill="transparent"/>`;
       const ly=top3+H3+16;
